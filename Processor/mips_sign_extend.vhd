@@ -10,11 +10,7 @@ end mips_sign_extend;
 
 architecture arch of mips_sign_extend is
 begin
-    process(data_in) begin
-        if (data_in(15) = '0') then
-            data_out <= X"0000" & data_in;
-        else
-            data_out <= X"FFFF" & data_in;
-        end if;
-    end process;
+    with data_in(15) select data_out <=
+        X"0000" & data_in when '0',
+        X"FFFF" & data_in when others;
 end arch;

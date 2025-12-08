@@ -1,5 +1,8 @@
-output_files/
-incremental_db/
-db/
-/simulation
-/greybox_tmp
+*/output_files
+*/incremental_db
+*/db
+*/simulation
+*/greybox_tmp
+*.qws
+*.qsf
+*.qpf
