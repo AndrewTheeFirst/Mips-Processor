@@ -14,7 +14,7 @@ entity Reg_IDEX is
         IDEX_BNE_IN                 : in std_logic;
         IDEX_MemRead_IN             : in std_logic;
         IDEX_MemWrite_IN            : in std_logic;
-        IDEX_RegDst_IN              : in std_logic_vector(4 downto 0);
+        IDEX_RegDst_IN              : in std_logic;
         IDEX_ALUControl_IN          : in std_logic_vector(3 downto 0);
         IDEX_ALUSrc_IN              : in std_logic;
         IDEX_read_data1_IN          : in std_logic_vector(31 downto 0);
@@ -33,7 +33,7 @@ entity Reg_IDEX is
         IDEX_BNE_OUT                : out std_logic;
         IDEX_MemRead_OUT            : out std_logic;
         IDEX_MemWrite_OUT           : out std_logic;
-        IDEX_RegDst_OUT             : out std_logic_vector(4 downto 0); 
+        IDEX_RegDst_OUT             : out std_logic; 
         IDEX_ALUControl_OUT         : out std_logic_vector(3 downto 0); 
         IDEX_ALUSrc_OUT             : out std_logic; 
         IDEX_read_data1_OUT         : out std_logic_vector(31 downto 0); 

@@ -6,27 +6,27 @@ use ieee.std_logic_signed.all;
 entity mips is
     port(
         reset, slow_clock, fast_clock   : in std_logic;
-        MIPS_IFID_ALUSRC                : out std_logic;
-        MIPS_IFID_PC_PLUS_FOUR          : out std_logic;
+        MIPS_IFID_INST                  : out std_logic_vector(31 downto 0);
+        MIPS_IFID_PC_PLUS_FOUR          : out std_logic_vector(31 downto 0);
         MIPS_IDEX_ALUSRC                : out std_logic;
         MIPS_IDEX_REGDST                : out std_logic;
-        MIPS_IDEX_READ_DATA1            : out std_logic;
-        MIPS_IDEX_READ_DATA2            : out std_logic;
-        MIPS_IDEX_SIGN_EXT_IMM          : out std_logic;
-        MIPS_IDEX_INSTR_20_16           : out std_logic;
-        MIPS_IDEX_INSTR_15_11           : out std_logic;
+        MIPS_IDEX_READ_DATA1            : out std_logic_vector(31 downto 0);
+        MIPS_IDEX_READ_DATA2            : out std_logic_vector(31 downto 0);
+        MIPS_IDEX_SIGN_EXT_IMM          : out std_logic_vector(31 downto 0);
+        MIPS_IDEX_INSTR_20_16           : out std_logic_vector(4 downto 0);
+        MIPS_IDEX_INSTR_15_11           : out std_logic_vector(4 downto 0);
         MIPS_EXMEM_MEMREAD              : out std_logic;
         MIPS_EXMEM_MEMWRITE             : out std_logic;
         MIPS_EXMEM_BRANCH               : out std_logic;
         MIPS_EXMEM_ALU_ZERO_BIT         : out std_logic;
-        MIPS_EXMEM_ALU_RESULT           : out std_logic;
-        MIPS_EXMEM_MEMORY_WRITE_DATA    : out std_logic;
-        MIPS_EXMEM_WRITE_REGISTER       : out std_logic;
+        MIPS_EXMEM_ALU_RESULT           : out std_logic_vector(31 downto 0);
+        MIPS_EXMEM_MEMORY_WRITE_DATA    : out std_logic_vector(31 downto 0);
+        MIPS_EXMEM_WRITE_REGISTER       : out std_logic_vector(4 downto 0);
         MIPS_MEMWB_REG_WRITE            : out std_logic;
         MIPS_MEMWB_MEMTOREG             : out std_logic;
-        MIPS_MEMWB_MEMORY_READ_DATA     : out std_logic;
-        MIPS_MEMWB_ALURESULT            : out std_logic;
-        MIPS_MEMWB_WRITE_REGISTER       : out std_logic;
+        MIPS_MEMWB_MEMORY_READ_DATA     : out std_logic_vector(31 downto 0);
+        MIPS_MEMWB_ALURESULT            : out std_logic_vector(31 downto 0);
+        MIPS_MEMWB_WRITE_REGISTER       : out std_logic_vector(4 downto 0)
     );
 end mips;
 
@@ -124,7 +124,7 @@ architecture arch of mips is
             IDEX_BNE_IN                 : in std_logic;
             IDEX_MemRead_IN             : in std_logic;
             IDEX_MemWrite_IN            : in std_logic;
-            IDEX_RegDst_IN              : in std_logic_vector(4 downto 0);
+            IDEX_RegDst_IN              : in std_logic;
             IDEX_ALUControl_IN          : in std_logic_vector(3 downto 0);
             IDEX_ALUSrc_IN              : in std_logic;
             IDEX_read_data1_IN          : in std_logic_vector(31 downto 0);
@@ -143,7 +143,7 @@ architecture arch of mips is
             IDEX_BNE_OUT                : out std_logic;
             IDEX_MemRead_OUT            : out std_logic;
             IDEX_MemWrite_OUT           : out std_logic;
-            IDEX_RegDst_OUT             : out std_logic_vector(4 downto 0); 
+            IDEX_RegDst_OUT             : out std_logic; 
             IDEX_ALUControl_OUT         : out std_logic_vector(3 downto 0); 
             IDEX_ALUSrc_OUT             : out std_logic; 
             IDEX_read_data1_OUT         : out std_logic_vector(31 downto 0); 
@@ -158,15 +158,13 @@ architecture arch of mips is
     component Reg_EXMEM is
         port(
             clock                   : in std_logic;
-            EXMEM_PC_PLUS_FOUR_IN   : in std_logic;
+            EXMEM_PC_PLUS_FOUR_IN   : in std_logic_vector(31 downto 0);
             EXMEM_MemtoReg_IN       : in std_logic;
             EXMEM_RegWrite_IN       : in std_logic;
             EXMEM_Jump_IN           : in std_logic;
             EXMEM_Jal_IN            : in std_logic;
             EXMEM_Jr_IN             : in std_logic;
             EXMEM_Branch_IN         : in std_logic;
-            EXMEM_BEQ_IN            : in std_logic;
-            EXMEM_BNE_IN            : in std_logic;
             EXMEM_MemRead_IN        : in std_logic;
             EXMEM_MemWrite_IN       : in std_logic;     
             EXMEM_Addr_IN           : in std_logic_vector(31 downto 0);
@@ -175,7 +173,7 @@ architecture arch of mips is
             EXMEM_read_data1_IN     : in std_logic_vector(31 downto 0);
             EXMEM_read_data2_IN     : in std_logic_vector(31 downto 0);
             EXMEM_write_reg_IN      : in std_logic_vector(4 downto 0);
-            EXMEM_PC_PLUS_FOUR_OUT  : out std_logic;
+            EXMEM_PC_PLUS_FOUR_OUT  : out std_logic_vector(31 downto 0);
             EXMEM_RegWrite_OUT      : out std_logic;
             EXMEM_MemtoReg_OUT      : out std_logic;
             EXMEM_Jump_OUT          : out std_logic;
@@ -238,8 +236,14 @@ architecture arch of mips is
     signal Jump_WIRE                        : std_logic;
     signal Jal_WIRE                         : std_logic;
     signal Jr_WIRE                          : std_logic;
-    signal IFID_PC_PLUS_FOUR_OUT_WIRE       : out std_logic_vector(31 downto 0);
-    signal IFID_Instruction_OUT_WIRE        : out std_logic_vector(31 downto 0);
+    signal write_reg_WIRE                   : std_logic_vector(4 downto 0);
+    signal write_data_WIRE                  : std_logic_vector(31 downto 0);
+    signal MemtoReg_MUXOUT                  : std_logic_vector(31 downto 0);
+    signal PCSrc_MUXOUT                     : std_logic_vector(31 downto 0);
+    signal IntermAddr_WIRE                  : std_logic_vector(31 downto 0);
+    signal Addr_WIRE                        : std_logic_vector(31 downto 0);
+    signal IFID_PC_PLUS_FOUR_OUT_WIRE       : std_logic_vector(31 downto 0);
+    signal IFID_Instruction_OUT_WIRE        : std_logic_vector(31 downto 0);
     signal IDEX_PC_PLUS_FOUR_OUT_WIRE       : std_logic_vector(31 downto 0);
     signal IDEX_MemtoReg_OUT_WIRE           : std_logic;
     signal IDEX_RegWrite_OUT_WIRE           : std_logic;
@@ -250,7 +254,7 @@ architecture arch of mips is
     signal IDEX_BNE_OUT_WIRE                : std_logic;
     signal IDEX_MemRead_OUT_WIRE            : std_logic;
     signal IDEX_MemWrite_OUT_WIRE           : std_logic;
-    signal IDEX_RegDst_OUT_WIRE             : std_logic_vector(4 downto 0); 
+    signal IDEX_RegDst_OUT_WIRE             : std_logic; 
     signal IDEX_ALUControl_OUT_WIRE         : std_logic_vector(3 downto 0); 
     signal IDEX_ALUSrc_OUT_WIRE             : std_logic; 
     signal IDEX_read_data1_OUT_WIRE         : std_logic_vector(31 downto 0); 
@@ -258,27 +262,8 @@ architecture arch of mips is
     signal IDEX_SignExtendImm_OUT_WIRE      : std_logic_vector(31 downto 0); 
     signal IDEX_Instruction_25_21_OUT_WIRE  : std_logic_vector(4 downto 0);
     signal IDEX_Instruction_20_16_OUT_WIRE  : std_logic_vector(4 downto 0);
-    signal IDEX_Instruction_15_11_OUT_WIRE  : std_logic_vector(4 downto 0)
-    signal IDEX_PC_PLUS_FOUR_OUT_WIRE       : std_logic_vector(31 downto 0);
-    signal IDEX_MemtoReg_OUT_WIRE           : std_logic;
-    signal IDEX_RegWrite_OUT_WIRE           : std_logic;
-    signal IDEX_Jump_OUT_WIRE               : std_logic;
-    signal IDEX_Jal_OUT_WIRE                : std_logic;
-    signal IDEX_Jr_OUT_WIRE                 : std_logic;         
-    signal IDEX_BEQ_OUT_WIRE                : std_logic;
-    signal IDEX_BNE_OUT_WIRE                : std_logic;
-    signal IDEX_MemRead_OUT_WIRE            : std_logic;
-    signal IDEX_MemWrite_OUT_WIRE           : std_logic;
-    signal IDEX_RegDst_OUT_WIRE             : std_logic_vector(4 downto 0); 
-    signal IDEX_ALUControl_OUT_WIRE         : std_logic_vector(3 downto 0); 
-    signal IDEX_ALUSrc_OUT_WIRE             : std_logic; 
-    signal IDEX_read_data1_OUT_WIRE         : std_logic_vector(31 downto 0); 
-    signal IDEX_read_data2_OUT_WIRE         : std_logic_vector(31 downto 0);
-    signal IDEX_SignExtendImm_OUT_WIRE      : std_logic_vector(31 downto 0); 
-    signal IDEX_Instruction_25_21_OUT_WIRE  : std_logic_vector(4 downto 0);
-    signal IDEX_Instruction_20_16_OUT_WIRE  : std_logic_vector(4 downto 0);
-    signal IDEX_Instruction_15_11_OUT_WIRE  : std_logic_vector(4 downto 0)
-    signal EXMEM_PC_PLUS_FOUR_OUT_WIRE      : std_logic;
+    signal IDEX_Instruction_15_11_OUT_WIRE  : std_logic_vector(4 downto 0);
+    signal EXMEM_PC_PLUS_FOUR_OUT_WIRE      : std_logic_vector(31 downto 0);
     signal EXMEM_RegWrite_OUT_WIRE          : std_logic;
     signal EXMEM_MemtoReg_OUT_WIRE          : std_logic;
     signal EXMEM_Jump_OUT_WIRE              : std_logic;
@@ -292,7 +277,7 @@ architecture arch of mips is
     signal EXMEM_ALU_Result_OUT_WIRE        : std_logic_vector(31 downto 0);
     signal EXMEM_read_data1_OUT_WIRE        : std_logic_vector(31 downto 0);
     signal EXMEM_read_data2_OUT_WIRE        : std_logic_vector(31 downto 0);
-    signal EXMEM_write_reg_OUT_WIRE         : std_logic_vector(4 downto 0)
+    signal EXMEM_write_reg_OUT_WIRE         : std_logic_vector(4 downto 0);
     signal MEMWB_PC_PLUS_FOUR_OUT_WIRE      : std_logic_vector(31 downto 0);
     signal MEMWB_RegWrite_OUT_WIRE          : std_logic;
     signal MEMWB_MemtoReg_OUT_WIRE          : std_logic;
@@ -324,8 +309,8 @@ begin
         clock       => slow_clock,
         reset       => reset,
         RegWrite    => MEMWB_RegWrite_OUT_WIRE,
-        read_reg1   => IFID_Instruction_OUT(25 downto 21),
-        read_reg2   => IFID_Instruction_OUT(20 downto 16),
+        read_reg1   => IFID_Instruction_OUT_WIRE(25 downto 21),
+        read_reg2   => IFID_Instruction_OUT_WIRE(20 downto 16),
         write_reg   => write_reg_WIRE,
         write_data  => write_data_WIRE,
         read_data1  => read_data1_WIRE,
@@ -338,8 +323,8 @@ begin
     );
 
     CONTROL: mips_control port map(
-        opcode      => IFID_Instruction_OUT(31 downto 26),
-        funct       => IFID_Instruction_OUT(5 downto 0),
+        opcode      => IFID_Instruction_OUT_WIRE(31 downto 26),
+        funct       => IFID_Instruction_OUT_WIRE(5 downto 0),
         RegDst      => RegDst_WIRE,
         ALUSrc      => ALUSrc_WIRE,
         Jump        => Jump_WIRE,
@@ -359,13 +344,14 @@ begin
         IDEX_PC_PLUS_FOUR_IN        => IFID_PC_PLUS_FOUR_OUT_WIRE,
         IDEX_MemtoReg_IN            => MemtoReg_WIRE,
         IDEX_RegWrite_IN            => RegWrite_WIRE,
-        IDEX_Jump_OUT               => Jump_WIRE,
-        IDEX_Jal_OUT                => Jal_WIRE,
-        IDEX_Jr_OUT                 => Jr_WIRE,    
+        IDEX_Jump_IN                => Jump_WIRE,
+        IDEX_Jal_IN                 => Jal_WIRE,
+        IDEX_Jr_IN                  => Jr_WIRE,    
         IDEX_BEQ_IN                 => BEQ_WIRE,
         IDEX_BNE_IN                 => BNE_WIRE,
         IDEX_MemRead_IN             => MemRead_WIRE,
         IDEX_MemWrite_IN            => MemWrite_WIRE,
+        IDEX_RegDst_IN              => RegDst_WIRE,
         IDEX_ALUControl_IN          => ALUControl_WIRE,
         IDEX_ALUSrc_IN              => ALUSrc_WIRE,
         IDEX_read_data1_IN          => read_data1_WIRE,
@@ -396,7 +382,7 @@ begin
     );
 
     -- chain mux (0)
-    with IDEX_Jump_OUT select __Addr_WIRE <=
+    with IDEX_Jump_OUT_WIRE select IntermAddr_WIRE <=
         (IDEX_SignExtendImm_OUT_WIRE(29 downto 0) & "00") + IDEX_PC_PLUS_FOUR_OUT_WIRE when '1', -- branch address
         IDEX_PC_PLUS_FOUR_OUT_WIRE(31 downto 28) &
         IDEX_Instruction_25_21_OUT_WIRE &
@@ -404,13 +390,13 @@ begin
         IDEX_SignExtendImm_OUT_WIRE(15 downto 0) & "00" when others; -- [jumpaddr] (j or jal)
 
     -- chain mux (1)
-    with IDEX_Jr_OUT_WIRE select Addr_WIRE
-        __Addr_WIRE when '0',
+    with IDEX_Jr_OUT_WIRE select Addr_WIRE <=
+        IntermAddr_WIRE when '0',
         IDEX_read_data1_OUT_WIRE when others; -- jr address
 
-    with IDEX_ALUSrc_OUT select ALUSrc_MUXOUT <=
-        IDEX_read_data2_OUT when '0',
-        IDEX_SignExtendImm_OUT when others;
+    with IDEX_ALUSrc_OUT_WIRE select ALUSrc_MUXOUT <=
+        IDEX_read_data2_OUT_WIRE when '0',
+        IDEX_SignExtendImm_OUT_WIRE when others;
 
     -- chain mux (0)
     with IDEX_RegDst_OUT_WIRE select RegDst_MUXOUT <=
@@ -439,8 +425,8 @@ begin
         EXMEM_Jump_IN           => IDEX_Jump_OUT_WIRE, 
         EXMEM_Jal_IN            => IDEX_Jal_OUT_WIRE, 
         EXMEM_Jr_IN             => IDEX_Jr_OUT_WIRE, 
-        EXMEM_Branch_IN         => ((IDEX_BEQ_OUT_WIRE = '1' and ALUZeroBit_WIRE = '1') or 
-                                    (IDEX_BNE_OUT_WIRE = '1' and ALUZeroBit_WIRE = '0')),
+        EXMEM_Branch_IN         => ((IDEX_BEQ_OUT_WIRE and ALUZeroBit_WIRE) or 
+                                    (IDEX_BNE_OUT_WIRE and not ALUZeroBit_WIRE)),
         EXMEM_MemRead_IN        => IDEX_MemRead_OUT_WIRE, 
         EXMEM_MemWrite_IN       => IDEX_MemWrite_OUT_WIRE, 
         EXMEM_Addr_IN           => Addr_WIRE,
@@ -466,7 +452,7 @@ begin
         EXMEM_write_reg_OUT     => EXMEM_write_reg_OUT_WIRE
     );
 
-    with (EXMEM_Branch_OUT_WIRE or EXMEM_Jump_IN) select PCSrc_MUXOUT <=
+    with (EXMEM_Branch_OUT_WIRE or EXMEM_Jump_OUT_WIRE) select PCSrc_MUXOUT <=
         EXMEM_PC_PLUS_FOUR_OUT_WIRE when '1',
         EXMEM_Addr_OUT_WIRE when others; -- may be [offset] (bne or beq) or [jumpaddr] (j, jal, or jr)
 
@@ -484,7 +470,7 @@ begin
         MEMWB_RegWrite_IN       => EXMEM_RegWrite_OUT_WIRE,
         MEMWB_MemtoReg_IN       => EXMEM_MemtoReg_OUT_WIRE,
         MEMWB_Jal_IN            => EXMEM_Jal_OUT_WIRE,
-        MEMWB_Jr_IN             => EXMEM_Jr_OUT_WIRE
+        MEMWB_Jr_IN             => EXMEM_Jr_OUT_WIRE,
         MEMWB_ReadMemData_IN    => ReadMemData_WIRE,
         MEMWB_ALU_Result_IN     => EXMEM_ALU_Result_OUT_WIRE,
         MEMWB_write_reg_IN      => EXMEM_write_reg_OUT_WIRE,
@@ -504,7 +490,7 @@ begin
         MEMWB_ReadMemData_OUT_WIRE when others;
     
     -- chain mux (1)
-    with MEMWB_Jal_OUT_WIRE select write_data_WIRE
+    with MEMWB_Jal_OUT_WIRE select write_data_WIRE <=
         MemtoReg_MUXOUT when '0',
         MEMWB_ReadMemData_OUT_WIRE when others; -- write return address to ra register
 
